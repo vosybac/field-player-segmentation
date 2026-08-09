@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả phân tích</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f4f6;
+            padding: 24px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .header h1 { font-size: 24px; color: #145a14; }
+        .header a { color: #16a34a; font-weight: 600; text-decoration: none; }
+        .header a:hover { text-decoration: underline; }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 160px;
+        }
+        .stat .label { font-size: 12px; color: #6b7280; text-transform: uppercase; }
+        .stat .value { font-size: 24px; font-weight: 700; color: #145a14; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 20px;
+        }
+        .panel {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+        }
+        .panel h2 { font-size: 15px; color: #374151; margin-bottom: 12px; }
+        .panel img {
+            width: 100%;
+            max-height: 480px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #000;
+        }
+        .full { grid-column: 1 / -1; }
+        .back { margin-top: 24px; }
+        .back a {
+            display: inline-block;
+            background: #16a34a;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back a:hover { background: #15803d; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Kết quả phân tích</h1>
+            <a href="{{ url_for('index') }}">&larr; Xử lý ảnh khác</a>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="label">Số cầu thủ phát hiện</div>
+                <div class="value">{{ num_players }}</div>
+            </div>
+            <div class="stat">
+                <div class="label">Kích thước ảnh</div>
+                <div class="value">{{ image_w }} &times; {{ image_h }}</div>
+            </div>
+            <div class="stat">
+                <div class="label">Diện tích sân</div>
+                <div class="value">{{ field_ratio }}%</div>
+            </div>
+            <div class="stat">
+                <div class="label">Dải màu HSV đã học</div>
+                <div class="value" style="font-size: 14px;">H{{ hsv_low[0] }}..{{ hsv_high[0] }} S{{ hsv_low[1] }}..{{ hsv_high[1] }} V{{ hsv_low[2] }}..{{ hsv_high[2] }}</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h2>Ảnh gốc</h2>
+                <img src="{{ url_for('output_file', sid=session_id, filename=original) }}" alt="Original">
+            </div>
+            <div class="panel">
+                <h2>Phát hiện cầu thủ ({{ num_players }})</h2>
+                <img src="{{ url_for('output_file', sid=session_id, filename=players) }}" alt="Players">
+            </div>
+            <div class="panel">
+                <h2>Mask sân bóng</h2>
+                <img src="{{ url_for('output_file', sid=session_id, filename=field_mask) }}" alt="Field mask">
+            </div>
+            <div class="panel">
+                <h2>Sân bóng đã tách</h2>
+                <img src="{{ url_for('output_file', sid=session_id, filename=field) }}" alt="Field">
+            </div>
+            <div class="panel">
+                <h2>Overlay sân bóng</h2>
+                <img src="{{ url_for('output_file', sid=session_id, filename=field_overlay) }}" alt="Field overlay">
+            </div>
+            {% if players_grid %}
+            <div class="panel">
+                <h2>Ảnh cầu thủ (crop)</h2>
+                <img src="{{ url_for('output_file', sid=session_id, filename=players_grid) }}" alt="Player crops" style="background:#ffffff;">
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="back">
+            <a href="{{ url_for('index') }}">&larr; Xử lý ảnh khác</a>
+        </div>
+    </div>
+</body>
+</html>

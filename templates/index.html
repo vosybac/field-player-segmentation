@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field &amp; Player Segmentation</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #0b3d0b, #145a14, #0b3d0b);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 560px;
+            padding: 36px 40px;
+        }
+        h1 {
+            font-size: 26px;
+            color: #145a14;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .flash { margin-bottom: 16px; }
+        .flash .error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+        .drop {
+            border: 2px dashed #9ca3af;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            color: #6b7280;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            margin-bottom: 20px;
+        }
+        .drop:hover, .drop.dragover { border-color: #16a34a; background: #f0fdf4; }
+        .drop .icon { font-size: 40px; }
+        .drop input[type="file"] { display: none; }
+        .preview { margin-bottom: 20px; display: none; }
+        .preview img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+        button {
+            width: 100%;
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #15803d; }
+        button:disabled { background: #9ca3af; cursor: not-allowed; }
+        .note { margin-top: 16px; font-size: 12px; color: #9ca3af; text-align: center; }
+        .spinner { display: none; margin-top: 16px; text-align: center; color: #145a14; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Field &amp; Player Segmentation</h1>
+        <p class="subtitle">Tách sân bóng và phát hiện cầu thủ từ ảnh</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash">
+                {% for category, msg in messages %}
+                <div class="{{ category }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('process') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+            <div class="drop" id="dropZone">
+                <div class="icon">&#128247;</div>
+                <p>Kéo thả ảnh vào đây hoặc <b>bấm để chọn file</b></p>
+                <input type="file" name="image" id="fileInput" accept="image/*">
+            </div>
+
+            <div class="preview" id="preview">
+                <img id="previewImg" alt="Preview">
+            </div>
+
+            <button type="submit" id="submitBtn">Xử lý ảnh</button>
+            <div class="spinner" id="spinner">Đang xử lý, vui lòng chờ...</div>
+        </form>
+
+        <p class="note">Hỗ trợ: PNG, JPG, JPEG, BMP, WEBP, TIFF (tối đa 32 MB)</p>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("fileInput");
+        const preview = document.getElementById("preview");
+        const previewImg = document.getElementById("previewImg");
+        const form = document.getElementById("uploadForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const spinner = document.getElementById("spinner");
+
+        function handleFiles(files) {
+            if (!files.length) return;
+            const file = files[0];
+            if (!file.type.startsWith("image/")) {
+                alert("Vui long chon file anh hop le.");
+                return;
+            }
+            preview.style.display = "block";
+            previewImg.src = URL.createObjectURL(file);
+        }
+
+        dropZone.addEventListener("click", () => fileInput.click());
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+            handleFiles(e.dataTransfer.files);
+            fileInput.files = e.dataTransfer.files;
+        });
+        fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+
+        form.addEventListener("submit", () => {
+            if (!fileInput.files.length) {
+                alert("Vui long chon anh truoc khi xu ly.");
+                event.preventDefault();
+                return;
+            }
+            submitBtn.disabled = true;
+            spinner.style.display = "block";
+        });
+    </script>
+</body>
+</html>

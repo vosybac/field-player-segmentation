@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+output/
+sessions/
+.git/
+.dockerignore
+.gitignore
+Dockerfile
+*.mp4
+*.png
+*.jpg
+*.jpeg
